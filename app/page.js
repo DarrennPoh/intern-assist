@@ -1,69 +1,142 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { Bricolage_Grotesque } from "next/font/google";
+
+const font = Bricolage_Grotesque({ subsets: ["latin"] });
+
+function Checklist({ title, met, missing }) {
+  const items = [
+    ...met.map((text) => ({ text, ok: true })),
+    ...missing.map((text) => ({ text, ok: false })),
+  ];
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">
+        {title}: {met.length} of {items.length} met
+      </h2>
+      <ul className="mt-3 divide-y divide-slate-200">
+        {items.map((item, i) => (
+          <li key={i} className="flex gap-3 py-2">
+            <span
+              className={`h-fit w-16 shrink-0 rounded px-2 py-0.5 text-center text-sm ${
+                item.ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"
+              }`}
+            >
+              {item.ok ? "Met" : "Gap"}
+            </span>
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function Home() {
+  const [jobPost, setJobPost] = useState("");
+  const [data, setData] = useState(null);
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function handleAnalyse() {
+    setLoading(true);
+    setError("");
+    setData(null);
+    setCopied(false);
+    try {
+      const res = await fetch("/api/analyse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobPost }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      setData(body);
+      setEmail(body.email);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(email);
+    setCopied(true);
+  }
+
+  const box =
+    "w-full rounded-lg border border-slate-300 bg-white p-4 focus:outline-2 focus:outline-blue-700";
+  const button =
+    "rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 disabled:opacity-40";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className={`${font.className} min-h-screen bg-slate-50 text-slate-900`}>
+      <div className="mx-auto max-w-2xl space-y-8 px-5 py-12">
+        <header>
+          <h1 className="text-4xl font-bold tracking-tight">Do you fit this role?</h1>
+          <p className="mt-2 text-slate-600">
+            Paste a job post to see what you meet, what you’re missing and a draft email.
           </p>
+        </header>
+
+        <div className="space-y-3">
+          <textarea
+            aria-label="Job post"
+            className={`${box} h-56`}
+            placeholder="Paste the job post here"
+            value={jobPost}
+            onChange={(e) => setJobPost(e.target.value)}
+          />
+          <button className={button} onClick={handleAnalyse} disabled={loading || !jobPost.trim()}>
+            {loading ? "Analysing…" : "Analyse job post"}
+          </button>
+          {error && <p role="alert" className="text-red-700">{error}</p>}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        {data && (
+          <div className="space-y-8">
+            <div>
+              <p className="text-2xl font-semibold">{data.job.role}</p>
+              <p className="text-slate-600">{data.job.company}</p>
+              {data.job.eligibility.length > 0 && (
+                <p className="mt-2">Check you’re eligible: {data.job.eligibility.join("; ")}</p>
+              )}
+            </div>
+
+            <Checklist
+              title="Must-haves"
+              met={data.match.mustHaveMatched}
+              missing={data.match.mustHaveMissing}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <Checklist
+              title="Nice-to-haves"
+              met={data.match.niceToHaveMatched}
+              missing={data.match.niceToHaveMissing}
+            />
+
+            <section className="space-y-3">
+              <h2 className="text-lg font-semibold">Draft email</h2>
+              <textarea
+                aria-label="Draft email"
+                className={`${box} h-72`}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setCopied(false);
+                }}
+              />
+              <button className={button} onClick={handleCopy}>
+                {copied ? "Copied" : "Copy email"}
+              </button>
+            </section>
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
