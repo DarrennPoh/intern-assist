@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function Resumes() {
   const [resumes, setResumes] = useState([]);
@@ -44,7 +45,10 @@ export default function Resumes() {
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-12 text-slate-900">
       <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="text-3xl font-bold">Your resumes</h1>
+        <header className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">Your resumes</h1>
+          <Link href="/" className={link}>Jobs</Link>
+        </header>
 
         <label className="inline-block cursor-pointer rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white focus-within:outline-2">
           Upload PDF
