@@ -35,6 +35,7 @@ export default function Login() {
         <button type="button" onClick={() => { setIsNew(!isNew); setError(""); }} className="text-blue-700 underline">
           {isNew ? "I already have an account" : "Create an account"}
         </button>
+        <a href="/forgot-password" className="block text-blue-700 underline">Forgot username or password?</a>
       </form>
     </main>
   );
