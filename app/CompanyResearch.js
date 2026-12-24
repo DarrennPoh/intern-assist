@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function Research({ jobId, saved }) {
+export default function Research({ jobId, saved, onDone }) {
   const [research, setResearch] = useState(saved);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,6 +21,7 @@ export default function Research({ jobId, saved }) {
     setLoading(false);
     if (!res.ok) return setError(body.error);
     setResearch(body);
+    onDone(body);
   }
 
   return (

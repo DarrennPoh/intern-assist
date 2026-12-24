@@ -1,6 +1,7 @@
 import { db } from "../../../lib/db";
 import { getUserId } from "../../../lib/auth";
 import { analyse, readJobPage } from "../../../lib/analyse";
+import { useQuota } from "../../../lib/limit";
 
 const fail = (error, status) => Response.json({ error }, { status });
 
@@ -25,6 +26,8 @@ export async function POST(request) {
 
   const resume = await db.resume.findFirst({ where: { id: String(body.resumeId ?? ""), userId } });
   if (!resume) return fail("Choose a resume.", 400);
+
+  if (!(await useQuota(userId))) return fail("Daily limit reached. Try again tomorrow.", 429);
 
   try {
     if (!description) description = await readJobPage(link);

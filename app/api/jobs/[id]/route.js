@@ -14,9 +14,14 @@ export async function PATCH(request, { params }) {
   const userId = await getUserId();
   if (!userId) return Response.json({ error: "Log in first." }, { status: 401 });
   const { id } = await params;
-  const title = String((await request.json()).title ?? "").trim().slice(0, 100);
-  if (!title) return Response.json({ error: "Enter a title." }, { status: 400 });
-  const { count } = await db.job.updateMany({ where: { id, userId }, data: { title } });
+  const body = await request.json();
+
+  const data = {};
+  if (typeof body.title === "string" && body.title.trim()) data.title = body.title.trim().slice(0, 100);
+  if (typeof body.applied === "boolean") data.applied = body.applied;
+  if (!Object.keys(data).length) return Response.json({ error: "Nothing to update." }, { status: 400 });
+
+  const { count } = await db.job.updateMany({ where: { id, userId }, data });
   if (!count) return Response.json({ error: "Job not found." }, { status: 404 });
-  return Response.json({ title });
+  return Response.json(data);
 }

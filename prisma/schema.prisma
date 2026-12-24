@@ -36,4 +36,14 @@ model Job {
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
+  applied     Boolean  @default(false)
 }
+
+model Usage {
+  userId String
+  day    String
+  count  Int    @default(0)
+
+  @@id([userId, day])
+}
+

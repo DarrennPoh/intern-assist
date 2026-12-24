@@ -1,6 +1,7 @@
 import { db } from "../../../../../lib/db";
 import { getUserId } from "../../../../../lib/auth";
 import { draftEmail } from "../../../../../lib/analyse";
+import { useQuota } from "../../../../../lib/limit";
 
 export async function POST(request, { params }) {
   const userId = await getUserId();
@@ -15,6 +16,10 @@ export async function POST(request, { params }) {
     where: resumeId ? { userId, id: resumeId } : { userId, name: resumeName },
   });
   if (!resume) return Response.json({ error: "That resume was deleted. Add the job again." }, { status: 400 });
+
+  if (!(await useQuota(userId))) {
+    return Response.json({ error: "Daily limit reached. Try again tomorrow." }, { status: 429 });
+  }
 
   try {
     const email = await draftEmail(job.analysis, resume.content);
