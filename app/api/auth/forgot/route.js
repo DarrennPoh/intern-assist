@@ -23,7 +23,7 @@ export async function POST(request) {
     try {
       await sendMail(
         email,
-        "Reset your Intern Assist password",
+        "Reset your Intern Maxxing password",
         `Your username is ${user.username}.\n\nReset your password within ${MINUTES} minutes:\n${process.env.APP_URL}/reset-password?token=${token}\n\nIf you didn't ask for this, ignore this email.`
       );
     } catch (error) {

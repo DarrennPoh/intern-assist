@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import CompanyResearch from "./CompanyResearch";
+import JobChat from "./JobChat";
 
 const primary = "rounded-lg bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-40";
 const quiet = "text-sm text-slate-600 underline hover:text-slate-900";
@@ -90,7 +91,14 @@ export default function Home() {
 
   async function toggleApplied(job) {
     const body = await call(`/api/jobs/${job.id}`, "PATCH", { applied: !job.applied });
-    if (body) patch(job.id, (j) => ({ ...j, applied: body.applied }));
+    if (body) patch(job.id, (j) => ({ ...j, ...body }));
+  }
+
+  // Clicking the chosen option again clears it
+  async function setOutcome(job, value) {
+    const outcome = job.outcome === value ? null : value;
+    const body = await call(`/api/jobs/${job.id}`, "PATCH", { outcome });
+    if (body) patch(job.id, (j) => ({ ...j, ...body }));
   }
 
   async function remove(id) {
@@ -114,12 +122,20 @@ export default function Home() {
 
   const job = jobs.find((j) => j.id === selected);
   const a = job?.analysis;
+  const tint = { accepted: "bg-green-200 text-green-950", rejected: "bg-red-200 text-red-950" };
+  const jobItem = (j) =>
+    `w-full rounded-lg px-3 py-2 text-left ${
+      tint[j.outcome]
+        ? `${tint[j.outcome]} ${j.id === selected ? "ring-2 ring-blue-700 ring-inset" : ""}`
+        : j.id === selected ? "bg-blue-700 text-white" : "hover:bg-slate-200"
+    }`;
+  const choice = (on, colour) => `rounded-lg border px-4 py-1.5 font-medium ${on ? colour : "border-slate-300 bg-white"}`;
   const item = (on) => `w-full rounded-lg px-3 py-2 text-left ${on ? "bg-blue-700 text-white" : "hover:bg-slate-200"}`;
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <span className="text-lg font-bold">Intern Assist</span>
+        <span className="text-lg font-bold">Intern Maxxing</span>
         <div className="flex gap-4">
           <Link href="/resumes" className={quiet}>Resumes</Link>
           <button onClick={logOut} className={quiet}>Log out</button>
@@ -130,7 +146,7 @@ export default function Home() {
         <nav className="max-h-60 space-y-1 overflow-y-auto md:max-h-[80vh]">
           <button className={item(!job)} onClick={() => open(null)}>+ New job</button>
           {jobs.map((j) => (
-            <button key={j.id} className={item(j.id === selected)} onClick={() => open(j.id)}>
+            <button key={j.id} className={jobItem(j)} onClick={() => open(j.id)}>
               <span className="block truncate font-medium">{j.applied && "✓ "}{j.company || "Unknown company"}</span>
               <span className="block truncate text-sm opacity-80">{j.title || "Untitled job"}</span>
             </button>
@@ -171,6 +187,15 @@ export default function Home() {
                 Applied
               </label>
 
+              {job.applied && (
+                <div className="flex gap-2">
+                  <button onClick={() => setOutcome(job, "accepted")} aria-pressed={job.outcome === "accepted"}
+                    className={choice(job.outcome === "accepted", "border-green-700 bg-green-700 text-white")}>Accepted</button>
+                  <button onClick={() => setOutcome(job, "rejected")} aria-pressed={job.outcome === "rejected"}
+                    className={choice(job.outcome === "rejected", "border-red-700 bg-red-700 text-white")}>Rejected</button>
+                </div>
+              )}
+
               <div className="flex gap-5 border-b border-slate-200">
                 {["Requirements", "Research", "Email"].map((name) => (
                   <button key={name} onClick={() => setView(name)} aria-pressed={view === name}
@@ -199,6 +224,10 @@ export default function Home() {
                     <button className={primary} onClick={async () => { await navigator.clipboard.writeText(a.email); setCopied(true); }}>
                       {copied ? "Copied" : "Copy email"}
                     </button>
+                    <a className={`${primary} ml-3 inline-block`}
+                      href={`mailto:?subject=${encodeURIComponent(`Application: ${job.title || "Internship"}`)}&body=${encodeURIComponent(a.email)}`}>
+                      Open in email app
+                    </a>
                   </>
                 ) : (
                   <>
@@ -213,6 +242,11 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {a && (
+        <JobChat key={job.id} jobId={job.id} email={a.email}
+          onEmail={(email) => patch(job.id, (j) => ({ ...j, analysis: { ...j.analysis, email } }))} />
+      )}
     </main>
   );
 }

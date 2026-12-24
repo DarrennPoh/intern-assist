@@ -19,6 +19,8 @@ export async function PATCH(request, { params }) {
   const data = {};
   if (typeof body.title === "string" && body.title.trim()) data.title = body.title.trim().slice(0, 100);
   if (typeof body.applied === "boolean") data.applied = body.applied;
+  if (["accepted", "rejected", null].includes(body.outcome)) data.outcome = body.outcome;
+  if (body.applied === false) data.outcome = null;
   if (!Object.keys(data).length) return Response.json({ error: "Nothing to update." }, { status: 400 });
 
   const { count } = await db.job.updateMany({ where: { id, userId }, data });

@@ -1,21 +1,23 @@
-# Intern Assist
+# Intern-Maxxing
 
-A web app that compares your resume with job posts, shows what you meet and what you’re missing, and drafts an application email.
+An AI internship application assistant. It compares your resume with job posts, shows what you meet and what you’re missing, and helps you apply.
 
 ## Features
 
-- Accounts with username and password (bcrypt hashing, JWT in an httpOnly cookie)
+- Sign up and log in (bcrypt password hashing, JWT in an httpOnly cookie)
+- Password reset and username reminder by email
 - Upload, rename, replace and delete multiple PDF resumes
 - Add a job by pasting its description or a link
 - Must-have and nice-to-have requirements marked as met or gap
 - Company research agent that chooses which pages of a website to read
-- Draft application email, generated on request
-- Track which jobs you’ve applied to
-- Daily limit of 20 AI actions per user
+- Draft application emails, then copy them or open them in your email app
+- Chat assistant to explain requirements, answer research questions and rewrite emails
+- Track jobs as applied, accepted or rejected
+- Daily limit on AI actions per user
 
 ## Tech stack
 
-Next.js, React, Tailwind CSS, PostgreSQL (Supabase), Prisma 6 and the Google Gemini API.
+Next.js, React, Tailwind CSS, PostgreSQL (Supabase), Prisma 6, the Google Gemini API and Resend.
 
 ## How it works
 
@@ -23,6 +25,7 @@ Next.js, React, Tailwind CSS, PostgreSQL (Supabase), Prisma 6 and the Google Gem
 2. A second call matches them against the chosen resume.
 3. The research agent runs a loop: the model asks to read a page, the server fetches it, and the result goes back to the model, for up to 5 steps.
 4. The email is written from the job, the matches, the resume and any research.
+5. The chat assistant gets the selected job, its analysis, research, email and resume as context.
 
 ## Running locally
 
@@ -39,6 +42,8 @@ GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.5-flash-lite
 DATABASE_URL=
 JWT_SECRET=
+RESEND_API_KEY=
+APP_URL=http://localhost:3000
 ```
 
 Then set up the database and start the app:
@@ -55,9 +60,10 @@ Open http://localhost:3000/login to create an account.
 - AI results can be wrong. Check requirements and emails before relying on them.
 - Some job links and company websites can’t be read.
 - Resume text is stored in the database and sent to Google’s Gemini API.
+- Without a verified domain, Resend only emails the Resend account owner.
 - Not yet ready for public deployment.
 
 ## Planned
 
-- Password reset and username recovery by email
-- Sending application emails from the app
+- Sending application emails directly from the app
+- Test cases to measure the accuracy of the AI’s results
