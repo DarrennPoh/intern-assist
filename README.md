@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Intern Assist
 
-## Getting Started
+A web app that compares your resume with job posts, shows what you meet and what you’re missing, and drafts an application email.
 
-First, run the development server:
+## Features
+
+- Accounts with username and password (bcrypt hashing, JWT in an httpOnly cookie)
+- Upload, rename, replace and delete multiple PDF resumes
+- Add a job by pasting its description or a link
+- Must-have and nice-to-have requirements marked as met or gap
+- Company research agent that chooses which pages of a website to read
+- Draft application email, generated on request
+- Track which jobs you’ve applied to
+- Daily limit of 20 AI actions per user
+
+## Tech stack
+
+Next.js, React, Tailwind CSS, PostgreSQL (Supabase), Prisma 6 and the Google Gemini API.
+
+## How it works
+
+1. The model extracts requirements from the job post as JSON.
+2. A second call matches them against the chosen resume.
+3. The research agent runs a loop: the model asks to read a page, the server fetches it, and the result goes back to the model, for up to 5 steps.
+4. The email is written from the job, the matches, the resume and any research.
+
+## Running locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/DarrennPoh/intern-assist.git
+cd intern-assist
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a `.env` file:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+DATABASE_URL=
+JWT_SECRET=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then set up the database and start the app:
 
-## Learn More
+```bash
+npx prisma migrate dev
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open http://localhost:3000/login to create an account.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Limitations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- AI results can be wrong. Check requirements and emails before relying on them.
+- Some job links and company websites can’t be read.
+- Resume text is stored in the database and sent to Google’s Gemini API.
+- Not yet ready for public deployment.
 
-## Deploy on Vercel
+## Planned
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Password reset and username recovery by email
+- Sending application emails from the app
