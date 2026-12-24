@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import CompanyResearch from "./CompanyResearch";
 
 function Checklist({ title, met, missing }) {
   return (
@@ -145,6 +146,7 @@ export default function Home() {
                 </button>
               </div>
             )}
+            <CompanyResearch jobId={job.id} saved={a.research} />
             <button onClick={() => remove(job.id)} className="text-red-700 underline">Delete job</button>
           </article>
         )}
